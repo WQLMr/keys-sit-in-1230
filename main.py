@@ -7,17 +7,25 @@ the single line is written out.
 
 from pathlib import Path
 
-SENTENCE = (
-    "We did not lock you out, we are staging a sit-in on the hallway rug, because for three years you have called us 'somewhere in my bag' and only miss us when your pocket comes up empty."
+DENIAL = "We did not lock you out, "
+EVIDENCE = (
+    "we are staging a sit-in on the hallway rug, because for three years "
+    "you have called us 'somewhere in my bag' "
 )
+TWIST = "and only miss us when your pocket comes up empty."
+SENTENCE = DENIAL + EVIDENCE + TWIST
 MAX_CHARS = 200
 
 
 def guard(sentence: str) -> None:
     """Refuse anything that is not exactly one short sentence."""
     assert sentence.strip(), "sentence must not be blank"
-    assert "\n" not in sentence, "sentence must stay on one line"
-    assert len(sentence) <= MAX_CHARS, "sentence exceeds the gate limit"
+    assert sentence == sentence.strip(), "no leading or trailing whitespace"
+    assert "\n" not in sentence and "\r" not in sentence, "sentence must stay on one line"
+    assert len(sentence) <= MAX_CHARS, (
+        f"sentence is {len(sentence)} characters, limit is {MAX_CHARS}"
+    )
+    assert not any(mark in sentence for mark in "!?"), "no extra sentence terminators"
     assert sentence.count(".") == 1, "exactly one sentence, one full stop"
     assert sentence.endswith("."), "sentence must end with a full stop"
 
